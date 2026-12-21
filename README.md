@@ -82,3 +82,7 @@ pipeline on all 734 labelled records and write submissions/submission.csv.
 The test features have no ID column, so row position maps to sample IDs
 0 through 183. The export follows the template header `id,target`.
 The command validates the saved CSV locally and does not upload it.
+
+Kaggle accepted the late submission for Heart Disease Prediction with Dataquest.
+The screenshot shows **0.92391 public accuracy** and **0.84782 private accuracy**.
+These are post-deadline scores. No official ranking is claimed.
