@@ -39,3 +39,36 @@ cholesterol is a sensitivity check. Its small improvement could reflect
 missingness patterns. Logistic regression and random forest are close
 relative to fold variability. Compare errors in Task 04 before final
 validation. These scores are for development only.
+
+## Task 04 · Evaluation
+
+Run `python -m src.evaluate` to reproduce the [scores](reports/evaluation.csv),
+[confusion matrices and ROC curves](reports/evaluation.png) and
+[feature effects](reports/feature_effects.csv). Open notebooks/03_evaluation.ipynb
+to inspect the saved results without retraining.
+
+Selection used mean accuracy on the original five development folds with
+median imputation. All other development metrics pool predictions made
+outside each row's training fold, with class 1 positive. The dummy predicts
+everyone positive. Its 100% recall comes with 262 false positives.
+
+Logistic regression correctly classified 498 of 587 development rows, one
+more than random forest. The forest missed nine fewer positives but raised
+ten more false alarms. Its mean training accuracy of 100% fell to 84.68% on
+unseen folds, suggesting more overfitting than logistic regression
+(87.18% to 84.84%) or the MLP (84.28% to 82.98%). This narrow lead does
+not establish superiority.
+
+Only logistic regression was refitted for holdout scoring, using the 587
+development rows. It classified 116 of 147 correctly (78.91%), missing 15
+of 81 positives and flagging 16 of 66 negatives. The 5.93 percentage point
+drop from development may reflect sampling variation or model selection.
+Keep the specification fixed for submission. This holdout has now been
+used and cannot independently validate further tuning.
+
+The fitted logistic model assigns a lower score to upward than flat ST
+slope, other features fixed. Both indicators also lead the forest's impurity
+importance. Coefficients describe log odds on standardized numeric inputs
+or one-hot indicators. Impurity importance has no direction and may favor
+features with more possible splits. Neither measure establishes causation.
+The exercise has no external clinical validation.
