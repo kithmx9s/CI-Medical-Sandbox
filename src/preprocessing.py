@@ -39,21 +39,24 @@ def feature_groups(X):
     return [c for c in X if c not in categorical], categorical
 
 
-def mask_zero_measurements(frame):
+def mask_zero_measurements(frame, *, keep_cholesterol=False):
     """Assume zeros in these two measurements represent missing readings."""
     out = frame.copy()
     for column in ("Cholesterol", "RestingBP"):
-        if column in out:
+        if column in out and not (keep_cholesterol and column == "Cholesterol"):
             out[column] = out[column].mask(out[column].eq(0))
     return out
 
 
-def build_preprocessor(X):
+def build_preprocessor(X, *, keep_cholesterol=False):
     """Pass this unfitted transformer to the model pipeline for each CV run."""
     numeric, categorical = feature_groups(X)
     return ColumnTransformer([
         ("num", make_pipeline(
-            FunctionTransformer(mask_zero_measurements, feature_names_out="one-to-one"),
+            FunctionTransformer(
+                mask_zero_measurements, feature_names_out="one-to-one",
+                kw_args={"keep_cholesterol": keep_cholesterol},
+            ),
             SimpleImputer(strategy="median", keep_empty_features=True),
             StandardScaler(),
         ), numeric),
