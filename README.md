@@ -86,3 +86,23 @@ The command validates the saved CSV locally and does not upload it.
 Kaggle accepted the late submission for Heart Disease Prediction with Dataquest.
 The screenshot shows **0.92391 public accuracy** and **0.84782 private accuracy**.
 These are post-deadline scores. No official ranking is claimed.
+
+## Task 06 · Local Streamlit demonstration
+
+Use fictional inputs only. The demo requires the original training CSV at
+`data/raw/train.csv`. It fits the submission pipeline locally and caches it
+in memory until the file changes. It does not write example inputs to disk.
+
+From the repository root with your virtual environment active, run
+
+```shell
+python -m pip install -r requirements.txt
+python -m unittest discover -s tests -v
+python -m streamlit run app.py --server.address 127.0.0.1
+```
+
+Open http://127.0.0.1:8501 and change a measurement. The four largest
+contributions show changes in log odds relative to the average training
+profile, grouped by source feature. The performance tab shows previous
+evaluation results. The model has no clinical validation and its probability
+should not be interpreted as individual medical risk. Stop with Ctrl+C.
