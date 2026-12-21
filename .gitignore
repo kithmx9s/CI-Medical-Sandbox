@@ -225,3 +225,5 @@ __marimo__/
 # Competition dataset
 /data/raw/
 kaggle.json
+
+/submissions/
