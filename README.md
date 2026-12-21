@@ -18,3 +18,24 @@ to a patient-grouped split before comparing models.
 
 For Task 03 use the raw development split with a new preprocessing pipeline
 inside each cross-validation fold. Reserve validation labels for final evaluation.
+
+## Task 03 · Development benchmarks
+
+Run `python -m src.train` from the repository root with the Task 02 CSVs in
+place, or run notebooks/02_model_training.ipynb. The command writes aggregate
+[fold scores](reports/development_cv.csv). Five shuffled stratified folds
+(seed 42) share the same 587 development records across all models. Each fold
+fits its own preprocessing pipeline. The 147 validation labels are reserved.
+
+| Model | Mean accuracy with imputation | Fold SD (percentage points) | Mean accuracy retaining cholesterol zeros |
+| --- | ---: | ---: | ---: |
+| Majority | 55.37% | 0.26 | 55.37% |
+| Logistic regression | 84.84% | 1.38 | 85.18% |
+| Random forest | 84.68% | 2.83 | 85.18% |
+| MLP | 82.98% | 5.39 | 83.15% |
+
+The primary comparison uses Task 02 median imputation. Retaining zero
+cholesterol is a sensitivity check. Its small improvement could reflect
+missingness patterns. Logistic regression and random forest are close
+relative to fold variability. Compare errors in Task 04 before final
+validation. These scores are for development only.
