@@ -14,6 +14,12 @@ def assemble(sample, predictions):
     return sample.assign(target=list(predictions)).astype({"target": int})
 
 
+def fit_final(train, y):
+    model = make_pipeline(build_preprocessor(train), candidates()["Logistic regression"])
+    model.fit(train, y)
+    return model
+
+
 def run():
     raw = ROOT / "data" / "raw"
     train = pd.read_csv(raw / "train.csv")
@@ -24,8 +30,7 @@ def run():
         raise ValueError("Unexpected training data")
     if test.shape != (184, 11) or set(test) != set(train):
         raise ValueError("Unexpected competition features")
-    model = make_pipeline(build_preprocessor(train), candidates()["Logistic regression"])
-    model.fit(train, y)
+    model = fit_final(train, y)
     # The test file has no ID column. Preserve its original row order.
     result = assemble(sample, model.predict(test[train.columns]))
     path = ROOT / "submissions" / "submission.csv"
