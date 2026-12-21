@@ -72,3 +72,13 @@ importance. Coefficients describe log odds on standardized numeric inputs
 or one-hot indicators. Impurity importance has no direction and may favor
 features with more possible splits. Neither measure establishes causation.
 The exercise has no external clinical validation.
+
+## Task 05 · Generate submission.csv
+
+Keep the original test row order. Place the Kaggle template in
+data/raw/sample_submission.csv alongside train.csv and test.csv.
+Run `python -m src.submission` to refit the selected logistic regression
+pipeline on all 734 labelled records and write submissions/submission.csv.
+The test features have no ID column, so row position maps to sample IDs
+0 through 183. The export follows the template header `id,target`.
+The command validates the saved CSV locally and does not upload it.
