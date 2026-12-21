@@ -35,8 +35,20 @@ class TestPreparation(unittest.TestCase):
         external["Age"] = 999
         for frame in (X, val, external):
             self.assertTrue(np.isfinite(prep.transform(frame)).all())
-        self.assertEqual(prep.named_transformers_["num"][0].statistics_[0], X.Age.median())
+        self.assertEqual(prep.named_transformers_["num"][1].statistics_[0], X.Age.median())
         self.assertNotIn("unseen", prep.named_transformers_["cat"][1].categories_[0])
+
+    def test_zero_measurements(self):
+        X, _, _, _, _ = split_data(*fixture())
+        X.iloc[0, X.columns.get_loc("RestingBP")] = 0
+        prep = build_preprocessor(X).fit(X)
+        numeric = prep.named_transformers_["num"]
+        masked = numeric[0].transform(X[numeric.feature_names_in_])
+        for field in ("Cholesterol", "RestingBP"):
+            self.assertEqual(masked[field].isna().sum(), X[field].eq(0).sum())
+            self.assertEqual(numeric[1].statistics_[masked.columns.get_loc(field)],
+                             X.loc[X[field] > 0, field].median())
+        self.assertTrue(masked.Oldpeak.equals(X.Oldpeak))
 
     def test_bad_schema_and_missing_label(self):
         train, test = fixture()

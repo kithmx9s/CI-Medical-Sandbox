@@ -4,7 +4,7 @@ from sklearn.compose import ColumnTransformer
 from sklearn.impute import SimpleImputer
 from sklearn.model_selection import train_test_split
 from sklearn.pipeline import make_pipeline
-from sklearn.preprocessing import OneHotEncoder, StandardScaler
+from sklearn.preprocessing import FunctionTransformer, OneHotEncoder, StandardScaler
 
 TARGET = "HeartDisease"
 
@@ -39,11 +39,21 @@ def feature_groups(X):
     return [c for c in X if c not in categorical], categorical
 
 
+def mask_zero_measurements(frame):
+    """Assume zeros in these two measurements represent missing readings."""
+    out = frame.copy()
+    for column in ("Cholesterol", "RestingBP"):
+        if column in out:
+            out[column] = out[column].mask(out[column].eq(0))
+    return out
+
+
 def build_preprocessor(X):
     """Pass this unfitted transformer to the model pipeline for each CV run."""
     numeric, categorical = feature_groups(X)
     return ColumnTransformer([
         ("num", make_pipeline(
+            FunctionTransformer(mask_zero_measurements, feature_names_out="one-to-one"),
             SimpleImputer(strategy="median", keep_empty_features=True),
             StandardScaler(),
         ), numeric),
